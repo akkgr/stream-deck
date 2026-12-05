@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Slack Status Preset</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Deep Work" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Status Text</label>
+      <input type="text" data-setting="statusText" placeholder="Deep Work (leave blank to clear)" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Status Emoji</label>
+      <input type="text" data-setting="statusEmoji" placeholder=":technologist:" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Expiry (min)</label>
+      <input type="number" data-setting="durationMinutes" min="0" max="1440" placeholder="60 (0 = no expiry)" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Snooze DND (m)</label>
+      <input type="number" data-setting="dndMinutes" min="0" max="1440" placeholder="0 = unchanged" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Accent Color</label>
+      <input type="text" data-setting="accentColor" placeholder="#E01E5A" />
+    </div>
+    <hr class="pi-divider" />
+    <div class="pi-row">
+      <label class="pi-label">Slack Token</label>
+      <input type="password" data-setting="slackToken" placeholder="xoxp-... (shared across all Slack keys)" />
+    </div>
+    <p class="pi-hint">User OAuth token with scopes <code>users.profile:write</code>, <code>dnd:read</code>, <code>dnd:write</code>, <code>users:read</code>, <code>users:write</code>.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

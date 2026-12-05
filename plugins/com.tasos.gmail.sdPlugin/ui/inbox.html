@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Gmail Inbox</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Gmail" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Account Index</label>
+      <input type="number" data-setting="accountIndex" min="0" max="10" placeholder="0 (mail.google.com/mail/u/0)" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Unread Badge</label>
+      <label class="pi-check"><input type="checkbox" data-setting="showBadge" data-default="true" /> Show live unread count</label>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="4" max="120" placeholder="6" />
+    </div>
+    <hr class="pi-divider" />
+    <div class="pi-row">
+      <label class="pi-label">Gmail (opt.)</label>
+      <input type="text" data-setting="email" placeholder="Optional: you@gmail.com (for Atom feed)" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">App Password</label>
+      <input type="password" data-setting="appPassword" placeholder="Optional: 16-char Google App Password" />
+    </div>
+    <p class="pi-hint">Leave Email/App Password blank to read unread count automatically from your open Google Chrome Gmail tab. Add an App Password only if you want unread counts while Chrome is closed.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

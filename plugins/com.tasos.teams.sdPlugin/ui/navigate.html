@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Teams Navigation</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Section</label>
+      <select data-setting="section">
+        <option value="activity">Activity (Cmd+1)</option>
+        <option value="chat">Chat (Cmd+2)</option>
+        <option value="teams">Teams (Cmd+3)</option>
+        <option value="calendar">Calendar (Cmd+4)</option>
+        <option value="calls">Calls (Cmd+5)</option>
+        <option value="new-chat">New Chat (Cmd+N)</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Optional override" />
+    </div>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

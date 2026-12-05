@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Microsoft Outlook",
+  "Version": "1.0.0.0",
+  "Author": "Tasos",
+  "UUID": "com.tasos.outlook",
+  "Category": "Microsoft Outlook",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "Icon": "imgs/plugin/plugin-icon",
+  "Description": "Microsoft Outlook controls for macOS: live unread badge, new email, view switching, new meeting, and next meeting countdown.",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "Actions": [
+    {
+      "UUID": "com.tasos.outlook.focus",
+      "Name": "Focus Outlook + Unread",
+      "Icon": "imgs/actions/focus",
+      "Tooltip": "Launch or focus Microsoft Outlook and display your live unread badge count.",
+      "PropertyInspectorPath": "ui/focus.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/focus", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.outlook.new-mail",
+      "Name": "New Email",
+      "Icon": "imgs/actions/new-mail",
+      "Tooltip": "Open a new Microsoft Outlook email compose window (with optional preset recipient and subject).",
+      "PropertyInspectorPath": "ui/new-mail.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/new-mail", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.outlook.switch-view",
+      "Name": "Switch View",
+      "Icon": "imgs/actions/switch-view",
+      "Tooltip": "Jump straight to Mail, Calendar, People, or Tasks in Microsoft Outlook.",
+      "PropertyInspectorPath": "ui/switch-view.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/switch-view", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.outlook.new-meeting",
+      "Name": "New Meeting",
+      "Icon": "imgs/actions/new-meeting",
+      "Tooltip": "Create a new Calendar event or meeting invite in Microsoft Outlook.",
+      "PropertyInspectorPath": "ui/new-meeting.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/new-meeting", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.outlook.next-meeting",
+      "Name": "Next Meeting Countdown",
+      "Icon": "imgs/actions/next-meeting",
+      "Tooltip": "Shows a live countdown to your next Outlook meeting today; tap to join its link or open Calendar.",
+      "PropertyInspectorPath": "ui/next-meeting.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/next-meeting", "ShowTitle": false }]
+    }
+  ]
+}

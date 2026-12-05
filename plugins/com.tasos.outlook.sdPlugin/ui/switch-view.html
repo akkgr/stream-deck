@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Switch Outlook View</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">View</label>
+      <select data-setting="view">
+        <option value="mail">Mail (Cmd+1)</option>
+        <option value="calendar">Calendar (Cmd+2)</option>
+        <option value="people">Contacts / People (Cmd+3)</option>
+        <option value="tasks">To Do / Tasks (Cmd+4)</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Optional override" />
+    </div>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

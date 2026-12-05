@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="138" height="138" rx="22" fill="url(#bg)" stroke="#1E293B" stroke-width="4"/>
+  <g stroke="#7B83EB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="72" cy="58" r="24"/><path d="M72 44v15l10 7"/>
+  </g>
+  <text x="72" y="124" text-anchor="middle" font-family="SF Pro Display, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Next Meet</text>
+</svg>

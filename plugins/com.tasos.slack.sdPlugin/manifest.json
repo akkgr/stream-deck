@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Slack",
+  "Version": "1.0.0.0",
+  "Author": "Tasos",
+  "UUID": "com.tasos.slack",
+  "Category": "Slack",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "Icon": "imgs/plugin/plugin-icon",
+  "Description": "Slack controls for macOS: focus with live unread badge, status presets, live DND snooze toggle, active/away presence toggle, and quick navigation/huddles.",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "Actions": [
+    {
+      "UUID": "com.tasos.slack.focus",
+      "Name": "Focus Slack + Badge",
+      "Icon": "imgs/actions/focus",
+      "Tooltip": "Launch or focus Slack and display your live Dock unread badge count.",
+      "PropertyInspectorPath": "ui/focus.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/focus", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.slack.status",
+      "Name": "Status Preset",
+      "Icon": "imgs/actions/status",
+      "Tooltip": "Set or clear your Slack status text, emoji, expiration, and optional DND snooze.",
+      "PropertyInspectorPath": "ui/status.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/status", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.slack.dnd",
+      "Name": "Do Not Disturb (Live)",
+      "Icon": "imgs/actions/dnd",
+      "Tooltip": "Live toggle for Slack notification snooze showing remaining minutes.",
+      "PropertyInspectorPath": "ui/dnd.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/dnd", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.slack.presence",
+      "Name": "Presence Toggle (Live)",
+      "Icon": "imgs/actions/presence",
+      "Tooltip": "Live Active / Away presence toggle for Slack.",
+      "PropertyInspectorPath": "ui/presence.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/presence", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.slack.open",
+      "Name": "Quick Action / Channel",
+      "Icon": "imgs/actions/open",
+      "Tooltip": "Open a Slack channel/DM deep link, All Unreads, Quick Switcher, or toggle a Huddle.",
+      "PropertyInspectorPath": "ui/open.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/open", "ShowTitle": false }]
+    }
+  ]
+}

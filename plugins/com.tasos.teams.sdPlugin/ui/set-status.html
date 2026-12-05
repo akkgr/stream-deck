@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Teams Status</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Status</label>
+      <select data-setting="status">
+        <option value="available">Available (/available)</option>
+        <option value="busy">Busy (/busy)</option>
+        <option value="dnd">Do Not Disturb (/dnd)</option>
+        <option value="brb">Be Right Back (/brb)</option>
+        <option value="away">Away (/away)</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Optional override" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Window Focus</label>
+      <label class="pi-check"><input type="checkbox" data-setting="returnToPreviousApp" data-default="true" /> Return to previous app after setting</label>
+    </div>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

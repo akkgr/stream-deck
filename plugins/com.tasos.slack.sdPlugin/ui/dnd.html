@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Slack Do Not Disturb</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Snooze (min)</label>
+      <input type="number" data-setting="snoozeMinutes" min="5" max="1440" placeholder="60" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="15" max="300" placeholder="30" />
+    </div>
+    <hr class="pi-divider" />
+    <div class="pi-row">
+      <label class="pi-label">Slack Token</label>
+      <input type="password" data-setting="slackToken" placeholder="xoxp-... (optional if set on another Slack key)" />
+    </div>
+    <p class="pi-hint">Requires scopes <code>dnd:read</code> and <code>dnd:write</code>.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

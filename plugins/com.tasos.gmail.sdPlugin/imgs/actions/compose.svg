@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="138" height="138" rx="22" fill="url(#bg)" stroke="#1E293B" stroke-width="4"/>
+  <g stroke="#EA4335" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="36" y="38" width="60" height="44" rx="8"/><path d="M38 43l28 20 28-20"/><circle cx="100" cy="40" r="12" fill="#EA4335" stroke="none"/><path d="M100 34v12M94 40h12" stroke="#0F172A" stroke-width="3.5"/>
+  </g>
+  <text x="72" y="124" text-anchor="middle" font-family="SF Pro Display, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Compose</text>
+</svg>

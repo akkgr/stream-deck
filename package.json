@@ -1,0 +1,29 @@
+{
+  "name": "comms-streamdeck-plugins",
+  "version": "1.0.0",
+  "description": "Dedicated Elgato Stream Deck MK.2 plugins for Microsoft Outlook, Microsoft Teams, and Slack on macOS.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && rollup -c rollup.config.mjs",
+    "watch": "tsc -p tsconfig.build.json && rollup -c rollup.config.mjs -w",
+    "typecheck": "tsc --noEmit",
+    "generate:assets": "node scripts/generate-assets.mjs",
+    "pack": "node scripts/pack-plugins.mjs",
+    "build:all": "pnpm run generate:assets && pnpm run build && pnpm run pack",
+    "test": "node --test tests/*.test.mjs",
+    "link": "node scripts/link-plugins.mjs"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.7"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^29.1.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@rollup/plugin-typescript": "^12.1.0",
+    "@types/node": "^22.15.0",
+    "rollup": "^4.30.0",
+    "tslib": "^2.8.0",
+    "typescript": "^7.0.2"
+  }
+}

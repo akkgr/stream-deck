@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Gmail Folder / Search</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">View / Folder</label>
+      <select data-setting="view">
+        <option value="unread">Unread (is:unread)</option>
+        <option value="starred">Starred</option>
+        <option value="sent">Sent</option>
+        <option value="drafts">Drafts</option>
+        <option value="snoozed">Snoozed</option>
+        <option value="search">Custom Search Query</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Search Query</label>
+      <input type="text" data-setting="query" placeholder="e.g. from:boss is:unread" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Optional override" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Account Index</label>
+      <input type="number" data-setting="accountIndex" min="0" max="10" placeholder="0" />
+    </div>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

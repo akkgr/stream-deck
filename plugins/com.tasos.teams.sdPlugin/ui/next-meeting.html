@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Next Teams Meeting</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Source</label>
+      <select data-setting="source">
+        <option value="auto">Auto (ICS → Outlook → macOS Calendar)</option>
+        <option value="ics">ICS Calendar URL</option>
+        <option value="outlook">Microsoft Outlook App</option>
+        <option value="apple-calendar">macOS Calendar App</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">ICS URL (opt.)</label>
+      <input type="text" data-setting="icsUrl" placeholder="https://outlook.office365.com/owa/calendar/.../calendar.ics" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Calendar Name</label>
+      <input type="text" data-setting="calendarName" placeholder="Optional: filter macOS Calendar name" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Filter</label>
+      <label class="pi-check"><input type="checkbox" data-setting="teamsOnly" data-default="false" /> Teams meetings only</label>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="15" max="300" placeholder="30" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">On Press</label>
+      <label class="pi-check"><input type="checkbox" data-setting="joinUrlOnPress" data-default="true" /> Join Teams link directly if found</label>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Details Popup</label>
+      <label class="pi-check"><input type="checkbox" data-setting="showNotificationOnPress" data-default="true" /> Show meeting info banner on press</label>
+    </div>
+    <p class="pi-hint">Displays live countdown, start time, 2-line title, duration, and one-tap Join. Tap with no join link to open Teams Calendar (Cmd+4).</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

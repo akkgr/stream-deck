@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Slack Quick Action</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Action</label>
+      <select data-setting="mode">
+        <option value="unreads">All Unreads (Cmd+Shift+A)</option>
+        <option value="quick-switcher">Quick Switcher (Cmd+K)</option>
+        <option value="huddle">Toggle Huddle (Cmd+Shift+H)</option>
+        <option value="deep-link">Open Channel / DM Deep Link</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Optional override" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Slack Deep Link</label>
+      <input type="text" data-setting="deepLink" placeholder="slack://channel?team=T123&amp;id=C456" />
+    </div>
+    <p class="pi-hint">For Deep Link mode, right-click any channel or DM in Slack → Copy → Copy link, or use <code>slack://channel?team=...&amp;id=...</code>.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

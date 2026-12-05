@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Focus Teams</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Teams" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Unread Badge</label>
+      <label class="pi-check"><input type="checkbox" data-setting="showBadge" data-default="true" /> Show Dock unread count</label>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="5" max="120" placeholder="10" />
+    </div>
+    <p class="pi-hint">Grant Stream Deck Accessibility permission in macOS System Settings to display live Dock unread counts.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

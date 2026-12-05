@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Gmail",
+  "Version": "1.0.0.0",
+  "Author": "Tasos",
+  "UUID": "com.tasos.gmail",
+  "Category": "Gmail",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "Icon": "imgs/plugin/plugin-icon",
+  "Description": "Gmail controls for Google Chrome on macOS: focus tab with live unread badge, compose email, folder/search shortcuts, and Google Calendar.",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "Actions": [
+    {
+      "UUID": "com.tasos.gmail.inbox",
+      "Name": "Gmail Inbox + Unread",
+      "Icon": "imgs/actions/inbox",
+      "Tooltip": "Focus your Gmail tab in Google Chrome (or open it) with a live unread count badge.",
+      "PropertyInspectorPath": "ui/inbox.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/inbox", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.gmail.compose",
+      "Name": "Compose Email",
+      "Icon": "imgs/actions/compose",
+      "Tooltip": "Open a new Gmail compose window in Google Chrome with optional preset recipient and subject.",
+      "PropertyInspectorPath": "ui/compose.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/compose", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.gmail.jump",
+      "Name": "Folder / Search",
+      "Icon": "imgs/actions/jump",
+      "Tooltip": "Jump to Gmail Unread, Starred, Sent, Drafts, Snoozed, or a custom search in Chrome.",
+      "PropertyInspectorPath": "ui/jump.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/jump", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.gmail.calendar",
+      "Name": "Google Calendar",
+      "Icon": "imgs/actions/calendar",
+      "Tooltip": "Focus your Google Calendar tab in Google Chrome or open it.",
+      "PropertyInspectorPath": "ui/calendar.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/calendar", "ShowTitle": false }]
+    }
+  ]
+}

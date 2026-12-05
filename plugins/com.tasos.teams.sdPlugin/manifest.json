@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Microsoft Teams",
+  "Version": "1.0.0.0",
+  "Author": "Tasos",
+  "UUID": "com.tasos.teams",
+  "Category": "Microsoft Teams",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "Icon": "imgs/plugin/plugin-icon",
+  "Description": "Microsoft Teams controls for macOS: focus with live unread badge, call controls (mute, camera, raise hand, blur, leave), navigation, and status commands.",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "Actions": [
+    {
+      "UUID": "com.tasos.teams.focus",
+      "Name": "Focus Teams + Badge",
+      "Icon": "imgs/actions/focus",
+      "Tooltip": "Launch or focus Microsoft Teams and show your live Dock unread badge count.",
+      "PropertyInspectorPath": "ui/focus.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/focus", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.teams.call-control",
+      "Name": "Call Control",
+      "Icon": "imgs/actions/call-control",
+      "Tooltip": "Toggle Mute, Camera, Raise Hand, Background Blur, Accept Call, or Leave Call in Microsoft Teams from any app.",
+      "PropertyInspectorPath": "ui/call-control.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/call-control", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.teams.navigate",
+      "Name": "Jump to Section",
+      "Icon": "imgs/actions/navigate",
+      "Tooltip": "Open Activity, Chat, Teams, Calendar, Calls, or start a New Chat in Microsoft Teams.",
+      "PropertyInspectorPath": "ui/navigate.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/navigate", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.teams.set-status",
+      "Name": "Set Status",
+      "Icon": "imgs/actions/set-status",
+      "Tooltip": "Change your Microsoft Teams availability (/available, /busy, /dnd, /brb, /away) with one tap.",
+      "PropertyInspectorPath": "ui/set-status.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/set-status", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.teams.next-meeting",
+      "Name": "Next Meeting Info",
+      "Icon": "imgs/actions/next-meeting",
+      "Tooltip": "Shows live countdown, start time, title, and duration for your next meeting; tap to join Teams directly.",
+      "PropertyInspectorPath": "ui/next-meeting.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/next-meeting", "ShowTitle": false }]
+    }
+  ]
+}

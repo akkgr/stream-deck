@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Teams Call Control</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Call Action</label>
+      <select data-setting="command">
+        <option value="mute">Toggle Mute (Cmd+Shift+M)</option>
+        <option value="camera">Toggle Camera (Cmd+Shift+O)</option>
+        <option value="raise-hand">Raise / Lower Hand (Cmd+Shift+K)</option>
+        <option value="blur">Toggle Background Blur (Cmd+Shift+P)</option>
+        <option value="accept-call">Accept Call (Cmd+Shift+S)</option>
+        <option value="leave">Leave Call (Cmd+Shift+H)</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="Optional override" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Window Focus</label>
+      <label class="pi-check"><input type="checkbox" data-setting="returnToPreviousApp" data-default="true" /> Return to previous app after action</label>
+    </div>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

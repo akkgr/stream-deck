@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>New Outlook Meeting</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Button Label</label>
+      <input type="text" data-setting="label" placeholder="New Meeting" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Subject</label>
+      <input type="text" data-setting="subject" placeholder="Optional default title" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Duration (min)</label>
+      <input type="number" data-setting="durationMinutes" min="15" max="240" placeholder="30" />
+    </div>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>
