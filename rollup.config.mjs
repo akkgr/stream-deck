@@ -8,7 +8,8 @@ const targets = [
   { name: "outlook", input: ".build/outlook/plugin.js", sdPlugin: "plugins/com.tasos.outlook.sdPlugin" },
   { name: "teams", input: ".build/teams/plugin.js", sdPlugin: "plugins/com.tasos.teams.sdPlugin" },
   { name: "slack", input: ".build/slack/plugin.js", sdPlugin: "plugins/com.tasos.slack.sdPlugin" },
-  { name: "gmail", input: ".build/gmail/plugin.js", sdPlugin: "plugins/com.tasos.gmail.sdPlugin" }
+  { name: "gmail", input: ".build/gmail/plugin.js", sdPlugin: "plugins/com.tasos.gmail.sdPlugin" },
+  { name: "sysmon", input: ".build/sysmon/plugin.js", sdPlugin: "plugins/com.tasos.sysmon.sdPlugin" }
 ];
 
 /** @type {import("rollup").RollupOptions[]} */

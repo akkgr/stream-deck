@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GPU Usage</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="1" max="30" placeholder="2" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Graph</label>
+      <label class="pi-check"><input type="checkbox" data-setting="showSparkline" data-default="true" /> Show rolling sparkline</label>
+    </div>
+    <p class="pi-hint">Reads live GPU utilization and in-use system GPU memory via macOS IOAccelerator.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

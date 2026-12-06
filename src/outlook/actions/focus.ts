@@ -7,7 +7,7 @@ import streamDeck, {
   type WillDisappearEvent
 } from "@elgato/streamdeck";
 import { getDockBadge, launchOrFocusApp, runAppleScript } from "../../shared/macos";
-import { renderKeySvg, svgToDataUri } from "../../shared/svg";
+import { clearCachedImage, renderKeySvg, setImageIfChanged } from "../../shared/svg";
 
 export type OutlookFocusSettings = {
   label?: string;
@@ -72,6 +72,7 @@ export class OutlookFocusAction extends SingletonAction<OutlookFocusSettings> {
   override async onWillDisappear(ev: WillDisappearEvent<OutlookFocusSettings>): Promise<void> {
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
+    clearCachedImage(ev.action.id);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<OutlookFocusSettings>): Promise<void> {
@@ -122,6 +123,6 @@ export class OutlookFocusAction extends SingletonAction<OutlookFocusSettings> {
       border: badge ? "#0078D4" : "#1E293B",
       badge
     });
-    await inst.setImage(svgToDataUri(svg));
+    await setImageIfChanged(inst, svg);
   }
 }

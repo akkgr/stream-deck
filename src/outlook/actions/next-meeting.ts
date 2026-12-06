@@ -8,7 +8,7 @@ import streamDeck, {
 } from "@elgato/streamdeck";
 import { escapeAppleScript, openUrl, runAppleScript, sendAppShortcut } from "../../shared/macos";
 import { type CalendarSource, fetchNextMeeting, type MeetingInfo } from "../../shared/meetings";
-import { renderNextMeetingSvg, svgToDataUri } from "../../shared/svg";
+import { clearCachedImage, renderNextMeetingSvg, setImageIfChanged } from "../../shared/svg";
 
 export type OutlookNextMeetingSettings = {
   source?: CalendarSource;
@@ -41,6 +41,7 @@ export class OutlookNextMeetingAction extends SingletonAction<OutlookNextMeeting
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
     this.lastMeeting.delete(ev.action.id);
+    clearCachedImage(ev.action.id);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<OutlookNextMeetingSettings>): Promise<void> {
@@ -108,6 +109,6 @@ export class OutlookNextMeetingAction extends SingletonAction<OutlookNextMeeting
       brandAccent: "#0078D4",
       meeting
     });
-    await inst.setImage(svgToDataUri(svg));
+    await setImageIfChanged(inst, svg);
   }
 }

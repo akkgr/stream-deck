@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Memory Usage</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="2" max="60" placeholder="3" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Graph</label>
+      <label class="pi-check"><input type="checkbox" data-setting="showSparkline" data-default="false" /> Show sparkline instead of bar</label>
+    </div>
+    <p class="pi-hint">Counts Active + Wired + Compressed pages (matches Activity Monitor memory used).</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

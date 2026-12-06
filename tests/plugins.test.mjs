@@ -14,7 +14,8 @@ const EXPECTED_PLUGINS = [
   { id: "com.tasos.outlook", expectedActions: 5 },
   { id: "com.tasos.teams", expectedActions: 5 },
   { id: "com.tasos.slack", expectedActions: 5 },
-  { id: "com.tasos.gmail", expectedActions: 4 }
+  { id: "com.tasos.gmail", expectedActions: 4 },
+  { id: "com.tasos.sysmon", expectedActions: 6 }
 ];
 
 for (const { id, expectedActions } of EXPECTED_PLUGINS) {
@@ -99,4 +100,82 @@ test("parseNextMeetingFromIcs parses upcoming Teams meeting, countdown, duration
   assert.match(svg, /IN 15m/);
   assert.match(svg, /15:45/);
   assert.match(svg, /45m · Join/);
+});
+
+test("background pollers guard against auto-launching Calendar, Outlook, or Chrome", () => {
+  const meetingsSrc = fs.readFileSync(path.join(root, "src", "shared", "meetings.ts"), "utf8");
+  assert.match(meetingsSrc, /if application "Calendar" is not running then return ""/);
+  assert.match(meetingsSrc, /if application "Microsoft Outlook" is not running then return ""/);
+
+  const chromeSrc = fs.readFileSync(path.join(root, "src", "gmail", "chrome.ts"), "utf8");
+  assert.match(chromeSrc, /if application "Google Chrome" is not running then return ""/);
+});
+
+test("sysmon telemetry parsers and native apple-temp binary work properly", async () => {
+  const { parseGpuIoregOutput, parseDfOutput, getTemperatureStats } = await import(
+    "../.build/sysmon/telemetry.js"
+  );
+  const { renderMetricCardSvg, renderOverviewSvg } = await import("../.build/sysmon/render.js");
+
+  const gpu = parseGpuIoregOutput(
+    '"PerformanceStatistics" = {"Device Utilization %"=42,"Renderer Utilization %"=38,"In use system memory"=2147483648}'
+  );
+  assert.equal(gpu.available, true);
+  assert.equal(gpu.percent, 42);
+  assert.equal(gpu.rendererPercent, 38);
+  assert.equal(gpu.memoryGb, 2);
+
+  const disk = parseDfOutput(
+    "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/disk3s5 482797652 358800000 99200000 79% /System/Volumes/Data\n",
+    "/System/Volumes/Data"
+  );
+  assert.ok(disk);
+  assert.equal(disk.percent, 79);
+  assert.ok(disk.freeGb > 90 && disk.freeGb < 100);
+
+  const temp = await getTemperatureStats();
+  assert.equal(temp.available, true);
+  assert.ok(temp.cpuC !== null && temp.cpuC > 10 && temp.cpuC < 120);
+
+  const cardSvg = renderMetricCardSvg({
+    title: "CPU",
+    valueText: "34%",
+    sublabel: "Load 1.8",
+    percent: 34,
+    color: "#38BDF8",
+    history: [20, 28, 34]
+  });
+  assert.match(cardSvg, /34%/);
+
+  const overviewSvg = renderOverviewSvg({
+    cpuPercent: 34,
+    gpuPercent: 42,
+    ramPercent: 61,
+    tempC: 48,
+    unit: "C"
+  });
+  assert.match(overviewSvg, /48°C/);
+});
+
+test("setImageIfChanged skips identical SVG frames and resends after change or clear", async () => {
+  const { setImageIfChanged, clearCachedImage } = await import("../.build/shared/svg.js");
+  let sentCount = 0;
+  const fakeAction = {
+    id: "test-key-1",
+    isKey: () => true,
+    setImage: async () => {
+      sentCount += 1;
+    }
+  };
+
+  assert.equal(await setImageIfChanged(fakeAction, "<svg>A</svg>"), true);
+  assert.equal(await setImageIfChanged(fakeAction, "<svg>A</svg>"), false);
+  assert.equal(sentCount, 1);
+
+  assert.equal(await setImageIfChanged(fakeAction, "<svg>B</svg>"), true);
+  assert.equal(sentCount, 2);
+
+  clearCachedImage("test-key-1");
+  assert.equal(await setImageIfChanged(fakeAction, "<svg>B</svg>"), true);
+  assert.equal(sentCount, 3);
 });

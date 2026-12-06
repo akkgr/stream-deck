@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CPU Usage</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="1" max="30" placeholder="2" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Graph</label>
+      <label class="pi-check"><input type="checkbox" data-setting="showSparkline" data-default="true" /> Show rolling sparkline</label>
+    </div>
+    <p class="pi-hint">Tap the key to open Activity Monitor.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>System Overview</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Temp Unit</label>
+      <select data-setting="unit">
+        <option value="C">Celsius (°C)</option>
+        <option value="F">Fahrenheit (°F)</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="2" max="30" placeholder="3" />
+    </div>
+    <p class="pi-hint">Displays CPU, GPU, RAM, and Temperature on one key. Tap to open Activity Monitor.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

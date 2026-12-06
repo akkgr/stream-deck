@@ -6,7 +6,7 @@ import streamDeck, {
   type WillAppearEvent,
   type WillDisappearEvent
 } from "@elgato/streamdeck";
-import { renderKeySvg, svgToDataUri } from "../../shared/svg";
+import { clearCachedImage, renderKeySvg, setImageIfChanged } from "../../shared/svg";
 import { resolveSlackToken, saveGlobalSlackTokenIfPresent, slackApi } from "../api";
 
 export type SlackDndSettings = {
@@ -38,6 +38,7 @@ export class SlackDndAction extends SingletonAction<SlackDndSettings> {
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
     this.snoozedById.delete(ev.action.id);
+    clearCachedImage(ev.action.id);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<SlackDndSettings>): Promise<void> {
@@ -94,16 +95,15 @@ export class SlackDndAction extends SingletonAction<SlackDndSettings> {
 
     const token = await resolveSlackToken(settings.slackToken);
     if (!token) {
-      await inst.setImage(
-        svgToDataUri(
-          renderKeySvg({
-            icon: "moon",
-            label: "Slack DND",
-            sublabel: "Set Token",
-            accent: "#64748B",
-            dimIcon: true
-          })
-        )
+      await setImageIfChanged(
+        inst,
+        renderKeySvg({
+          icon: "moon",
+          label: "Slack DND",
+          sublabel: "Set Token",
+          accent: "#64748B",
+          dimIcon: true
+        })
       );
       return;
     }
@@ -124,7 +124,7 @@ export class SlackDndAction extends SingletonAction<SlackDndSettings> {
         statusDot: snoozed ? "#A855F7" : "#10B981",
         dimIcon: !snoozed
       });
-      await inst.setImage(svgToDataUri(svg));
+      await setImageIfChanged(inst, svg);
     } catch (err) {
       streamDeck.logger.warn("Slack dnd.info failed:", err);
     }

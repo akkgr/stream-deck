@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Temperature</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Sensor</label>
+      <select data-setting="sensor">
+        <option value="cpu">CPU / SoC Average</option>
+        <option value="max">Peak Die Temperature</option>
+        <option value="gpu">GPU Temperature</option>
+        <option value="battery">Battery Temperature</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Unit</label>
+      <select data-setting="unit">
+        <option value="C">Celsius (°C)</option>
+        <option value="F">Fahrenheit (°F)</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="2" max="60" placeholder="3" />
+    </div>
+    <p class="pi-hint">Uses native Apple Silicon IOHID thermal sensors (no sudo required). Tap the key to toggle °C / °F.</p>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

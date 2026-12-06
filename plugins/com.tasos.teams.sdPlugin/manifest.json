@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "Microsoft Teams",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "Tasos",
   "UUID": "com.tasos.teams",
   "Category": "Microsoft Teams",

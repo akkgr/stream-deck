@@ -345,6 +345,7 @@ async function fetchFromAppleCalendar(
     : "every calendar";
 
   const script = `
+    if application "Calendar" is not running then return ""
     tell application "Calendar"
       set nowDate to current date
       set endWindow to nowDate + (${hours} * hours)
@@ -414,6 +415,34 @@ async function fetchFromAppleCalendar(
   }
 }
 
+const icsHttpCache = new Map<string, { text: string; expiresAt: number }>();
+const icsInFlight = new Map<string, Promise<string | null>>();
+
+async function fetchIcsTextCached(url: string, ttlMs = 45_000): Promise<string | null> {
+  const now = Date.now();
+  const cached = icsHttpCache.get(url);
+  if (cached && now < cached.expiresAt) {
+    return cached.text;
+  }
+  const existing = icsInFlight.get(url);
+  if (existing) return existing;
+
+  const req = fetch(url)
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const text = await res.text();
+      icsHttpCache.set(url, { text, expiresAt: Date.now() + ttlMs });
+      return text;
+    })
+    .catch(() => null)
+    .finally(() => {
+      icsInFlight.delete(url);
+    });
+
+  icsInFlight.set(url, req);
+  return req;
+}
+
 export async function fetchNextMeeting(options: FetchMeetingOptions = {}): Promise<MeetingInfo | null> {
   const now = new Date();
   const source: CalendarSource = options.source ?? "auto";
@@ -421,14 +450,9 @@ export async function fetchNextMeeting(options: FetchMeetingOptions = {}): Promi
 
   const tryIcs = async (): Promise<MeetingInfo | null> => {
     if (!icsUrl) return null;
-    try {
-      const res = await fetch(icsUrl);
-      if (!res.ok) return null;
-      const text = await res.text();
-      return parseNextMeetingFromIcs(text, now, options);
-    } catch {
-      return null;
-    }
+    const text = await fetchIcsTextCached(icsUrl);
+    if (!text) return null;
+    return parseNextMeetingFromIcs(text, now, options);
   };
 
   if (source === "ics") return tryIcs();

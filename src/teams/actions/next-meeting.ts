@@ -8,7 +8,7 @@ import streamDeck, {
 } from "@elgato/streamdeck";
 import { escapeAppleScript, openUrl, runAppleScript, sendAppShortcut } from "../../shared/macos";
 import { type CalendarSource, fetchNextMeeting, type MeetingInfo } from "../../shared/meetings";
-import { renderNextMeetingSvg, svgToDataUri } from "../../shared/svg";
+import { clearCachedImage, renderNextMeetingSvg, setImageIfChanged } from "../../shared/svg";
 import { TEAMS_APP_CANDIDATES } from "./focus";
 
 export type TeamsNextMeetingSettings = {
@@ -43,6 +43,7 @@ export class TeamsNextMeetingAction extends SingletonAction<TeamsNextMeetingSett
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
     this.lastMeeting.delete(ev.action.id);
+    clearCachedImage(ev.action.id);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<TeamsNextMeetingSettings>): Promise<void> {
@@ -111,6 +112,6 @@ export class TeamsNextMeetingAction extends SingletonAction<TeamsNextMeetingSett
       brandAccent: "#7B83EB",
       meeting
     });
-    await inst.setImage(svgToDataUri(svg));
+    await setImageIfChanged(inst, svg);
   }
 }

@@ -7,7 +7,7 @@ import streamDeck, {
   type WillDisappearEvent
 } from "@elgato/streamdeck";
 import { getDockBadge, launchOrFocusApp } from "../../shared/macos";
-import { renderKeySvg, svgToDataUri } from "../../shared/svg";
+import { clearCachedImage, renderKeySvg, setImageIfChanged } from "../../shared/svg";
 
 export type SlackFocusSettings = {
   label?: string;
@@ -29,6 +29,7 @@ export class SlackFocusAction extends SingletonAction<SlackFocusSettings> {
   override async onWillDisappear(ev: WillDisappearEvent<SlackFocusSettings>): Promise<void> {
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
+    clearCachedImage(ev.action.id);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<SlackFocusSettings>): Promise<void> {
@@ -79,6 +80,6 @@ export class SlackFocusAction extends SingletonAction<SlackFocusSettings> {
       border: badge ? "#E01E5A" : "#1E293B",
       badge
     });
-    await inst.setImage(svgToDataUri(svg));
+    await setImageIfChanged(inst, svg);
   }
 }

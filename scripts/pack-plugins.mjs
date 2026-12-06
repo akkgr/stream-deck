@@ -8,7 +8,13 @@ const root = path.resolve(__dirname, "..");
 const pluginsDir = path.join(root, "plugins");
 const distDir = path.join(root, "dist");
 
-const PLUGIN_IDS = ["com.tasos.outlook", "com.tasos.teams", "com.tasos.slack", "com.tasos.gmail"];
+const PLUGIN_IDS = [
+  "com.tasos.outlook",
+  "com.tasos.teams",
+  "com.tasos.slack",
+  "com.tasos.gmail",
+  "com.tasos.sysmon"
+];
 
 export function packPlugin(pluginId, outDir = distDir) {
   const sdPluginName = `${pluginId}.sdPlugin`;

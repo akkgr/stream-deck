@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Disk Usage</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-group">
+    <div class="pi-row">
+      <label class="pi-label">Mount Path</label>
+      <input type="text" data-setting="mountPath" placeholder="/System/Volumes/Data (blank = Mac SSD)" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Title</label>
+      <input type="text" data-setting="label" placeholder="DISK" />
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">On Press</label>
+      <select data-setting="onPress">
+        <option value="disk-utility">Open Disk Utility</option>
+        <option value="finder">Open Volume in Finder</option>
+      </select>
+    </div>
+    <div class="pi-row">
+      <label class="pi-label">Poll (sec)</label>
+      <input type="number" data-setting="pollIntervalSec" min="10" max="300" placeholder="30" />
+    </div>
+  </div>
+  <script src="pi-core.js"></script>
+</body>
+</html>

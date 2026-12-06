@@ -5,14 +5,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && rollup -c rollup.config.mjs",
+    "build": "node scripts/build-native.mjs && tsc -p tsconfig.build.json && rollup -c rollup.config.mjs",
+    "build:native": "node scripts/build-native.mjs",
     "watch": "tsc -p tsconfig.build.json && rollup -c rollup.config.mjs -w",
     "typecheck": "tsc --noEmit",
     "generate:assets": "node scripts/generate-assets.mjs",
     "pack": "node scripts/pack-plugins.mjs",
     "build:all": "pnpm run generate:assets && pnpm run build && pnpm run pack",
     "test": "node --test tests/*.test.mjs",
-    "link": "node scripts/link-plugins.mjs"
+    "link": "node scripts/link-plugins.mjs",
+    "deploy": "node scripts/deploy-plugins.mjs"
   },
   "dependencies": {
     "@elgato/streamdeck": "^3.0.7"

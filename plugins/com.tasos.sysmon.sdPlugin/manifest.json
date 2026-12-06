@@ -1,0 +1,82 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "System Monitor",
+  "Version": "1.1.0.0",
+  "Author": "Tasos",
+  "UUID": "com.tasos.sysmon",
+  "Category": "System Monitor",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "Icon": "imgs/plugin/plugin-icon",
+  "Description": "Live macOS hardware indicators for Stream Deck: CPU, GPU, Memory, Disk, Temperature (Apple Silicon native sensors), and All-in-One Overview.",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "Actions": [
+    {
+      "UUID": "com.tasos.sysmon.cpu",
+      "Name": "CPU Usage",
+      "Icon": "imgs/actions/cpu",
+      "Tooltip": "Live CPU percentage, 1-min load average, and rolling sparkline graph. Tap to open Activity Monitor.",
+      "PropertyInspectorPath": "ui/cpu.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/cpu", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.sysmon.gpu",
+      "Name": "GPU Usage",
+      "Icon": "imgs/actions/gpu",
+      "Tooltip": "Live macOS GPU utilization percentage, GPU memory in use, and sparkline graph.",
+      "PropertyInspectorPath": "ui/gpu.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/gpu", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.sysmon.memory",
+      "Name": "Memory (RAM)",
+      "Icon": "imgs/actions/memory",
+      "Tooltip": "Live macOS RAM percentage and Used / Total GB (active + wired + compressed).",
+      "PropertyInspectorPath": "ui/memory.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/memory", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.sysmon.disk",
+      "Name": "Disk Usage",
+      "Icon": "imgs/actions/disk",
+      "Tooltip": "Live macOS APFS Disk percentage used and GB free. Supports custom volume mount paths.",
+      "PropertyInspectorPath": "ui/disk.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/disk", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.sysmon.temperature",
+      "Name": "Temperature",
+      "Icon": "imgs/actions/temperature",
+      "Tooltip": "Live Apple Silicon CPU/SoC, Peak Die, GPU, or Battery temperature in °C or °F (no sudo required).",
+      "PropertyInspectorPath": "ui/temperature.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/temperature", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.tasos.sysmon.overview",
+      "Name": "All-in-One Overview",
+      "Icon": "imgs/actions/overview",
+      "Tooltip": "Compact 4-row dashboard displaying CPU, GPU, RAM, and Temperature on a single key.",
+      "PropertyInspectorPath": "ui/overview.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/actions/overview", "ShowTitle": false }]
+    }
+  ]
+}

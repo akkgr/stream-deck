@@ -1,6 +1,6 @@
-# Stream Deck Plugins for Outlook, Teams, Slack & Gmail (macOS)
+# Stream Deck Plugins for Outlook, Teams, Slack, Gmail & System Monitor (macOS)
 
-Four standalone Elgato Stream Deck SDK v2 plugins built with TypeScript for macOS — install any combination of them directly into the Elgato Stream Deck app.
+Five standalone Elgato Stream Deck SDK v2 plugins built with TypeScript for macOS — install any combination of them directly into the Elgato Stream Deck app.
 
 ## Included Plugins
 
@@ -31,6 +31,14 @@ Four standalone Elgato Stream Deck SDK v2 plugins built with TypeScript for macO
 - **Folder / Search**: Jumps to **Unread**, **Starred**, **Sent**, **Drafts**, **Snoozed**, or any custom Gmail search query.
 - **Google Calendar**: Focuses or opens your Google Calendar tab in Chrome.
 
+### 5. System Monitor (`plugins/com.tasos.sysmon.sdPlugin`)
+- **CPU Usage**: Live %, 1-min load average, and rolling sparkline graph.
+- **GPU Usage**: Live Apple Silicon / macOS `IOAccelerator` GPU utilization %, in-use GPU memory, and sparkline.
+- **Memory (RAM)**: Live RAM % and Used / Total GB matching Activity Monitor (Active + Wired + Compressed).
+- **Disk Usage**: True macOS APFS `/System/Volumes/Data` % used and GB free (configurable for external drives too).
+- **Temperature**: Live CPU/SoC, Peak Die, GPU, or Battery temperature in °C or °F via bundled native Apple Silicon `IOHIDEventSystemClient` helper (no `sudo` required; tap to toggle °C / °F).
+- **All-in-One Overview**: Compact 4-row dashboard showing CPU, GPU, RAM, and Temperature on a single key.
+
 ## Build & Install
 
 1. **Build and package all 3 plugins:**
@@ -44,6 +52,7 @@ Four standalone Elgato Stream Deck SDK v2 plugins built with TypeScript for macO
      - `dist/com.tasos.teams.streamDeckPlugin`
      - `dist/com.tasos.slack.streamDeckPlugin`
      - `dist/com.tasos.gmail.streamDeckPlugin`
+     - `dist/com.tasos.sysmon.streamDeckPlugin`
    - **Live dev symlink**: Link all three (or specific ones) into `~/Library/Application Support/com.elgato.StreamDeck/Plugins/`:
      ```bash
      pnpm run link              # link all 3

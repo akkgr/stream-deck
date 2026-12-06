@@ -57,6 +57,29 @@ export function svgToDataUri(svg: string): string {
   return `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
 }
 
+const lastRenderedSvgByAction = new Map<string, string>();
+
+/**
+ * Skips base64 encoding and WebSocket/USB frame transmission when a key's
+ * rendered SVG is identical to the previous frame.
+ */
+export async function setImageIfChanged(
+  actionInstance: { id: string; isKey(): boolean; setImage?: (image?: string) => Promise<void> },
+  svg: string
+): Promise<boolean> {
+  if (!actionInstance.isKey() || typeof actionInstance.setImage !== "function") return false;
+  if (lastRenderedSvgByAction.get(actionInstance.id) === svg) {
+    return false;
+  }
+  lastRenderedSvgByAction.set(actionInstance.id, svg);
+  await actionInstance.setImage(svgToDataUri(svg));
+  return true;
+}
+
+export function clearCachedImage(actionId: string): void {
+  lastRenderedSvgByAction.delete(actionId);
+}
+
 function getGlyph(icon: CommsIcon, color: string): string {
   const s = `stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
   switch (icon) {

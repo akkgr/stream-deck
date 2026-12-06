@@ -6,7 +6,7 @@ import streamDeck, {
   type WillAppearEvent,
   type WillDisappearEvent
 } from "@elgato/streamdeck";
-import { renderKeySvg, svgToDataUri } from "../../shared/svg";
+import { clearCachedImage, renderKeySvg, setImageIfChanged } from "../../shared/svg";
 import { focusOrOpenChromeTab, getGmailUnreadFromAtom, getGmailUnreadFromChrome } from "../chrome";
 
 export type GmailInboxSettings = {
@@ -32,6 +32,7 @@ export class GmailInboxAction extends SingletonAction<GmailInboxSettings> {
   override async onWillDisappear(ev: WillDisappearEvent<GmailInboxSettings>): Promise<void> {
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
+    clearCachedImage(ev.action.id);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<GmailInboxSettings>): Promise<void> {
@@ -100,6 +101,6 @@ export class GmailInboxAction extends SingletonAction<GmailInboxSettings> {
       border: badge ? "#EA4335" : "#1E293B",
       badge
     });
-    await inst.setImage(svgToDataUri(svg));
+    await setImageIfChanged(inst, svg);
   }
 }

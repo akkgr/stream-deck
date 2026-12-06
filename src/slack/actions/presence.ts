@@ -6,7 +6,7 @@ import streamDeck, {
   type WillAppearEvent,
   type WillDisappearEvent
 } from "@elgato/streamdeck";
-import { renderKeySvg, svgToDataUri } from "../../shared/svg";
+import { clearCachedImage, renderKeySvg, setImageIfChanged } from "../../shared/svg";
 import { resolveSlackToken, saveGlobalSlackTokenIfPresent, slackApi } from "../api";
 
 export type SlackPresenceSettings = {
@@ -36,6 +36,7 @@ export class SlackPresenceAction extends SingletonAction<SlackPresenceSettings> 
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
     this.presenceById.delete(ev.action.id);
+    clearCachedImage(ev.action.id);
   }
 
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<SlackPresenceSettings>): Promise<void> {
@@ -88,16 +89,15 @@ export class SlackPresenceAction extends SingletonAction<SlackPresenceSettings> 
 
     const token = await resolveSlackToken(settings.slackToken);
     if (!token) {
-      await inst.setImage(
-        svgToDataUri(
-          renderKeySvg({
-            icon: "presence",
-            label: "Presence",
-            sublabel: "Set Token",
-            accent: "#64748B",
-            dimIcon: true
-          })
-        )
+      await setImageIfChanged(
+        inst,
+        renderKeySvg({
+          icon: "presence",
+          label: "Presence",
+          sublabel: "Set Token",
+          accent: "#64748B",
+          dimIcon: true
+        })
       );
       return;
     }
@@ -117,7 +117,7 @@ export class SlackPresenceAction extends SingletonAction<SlackPresenceSettings> 
         statusDot: isActive ? "#2EB67D" : "#64748B",
         dimIcon: !isActive
       });
-      await inst.setImage(svgToDataUri(svg));
+      await setImageIfChanged(inst, svg);
     } catch (err) {
       streamDeck.logger.warn("Slack users.getPresence failed:", err);
     }

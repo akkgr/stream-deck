@@ -10,7 +10,8 @@ const ALL_PLUGINS = {
   outlook: "com.tasos.outlook.sdPlugin",
   teams: "com.tasos.teams.sdPlugin",
   slack: "com.tasos.slack.sdPlugin",
-  gmail: "com.tasos.gmail.sdPlugin"
+  gmail: "com.tasos.gmail.sdPlugin",
+  sysmon: "com.tasos.sysmon.sdPlugin"
 };
 
 const requested = process.argv.slice(2).map((s) => s.toLowerCase());

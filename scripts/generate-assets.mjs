@@ -252,6 +252,24 @@ const pluginAssets = {
       jump: makeActionIcon("#FBBC04", `<circle cx="66" cy="54" r="18"/><path d="M80 68l16 16"/>`, "Search"),
       calendar: makeActionIcon("#4285F4", `<rect x="42" y="38" width="60" height="46" rx="9"/><path d="M42 53h60M56 30v14M88 30v14"/>`, "Google Cal")
     }
+  },
+  "com.tasos.sysmon.sdPlugin": {
+    pluginIcon: makePluginIcon(
+      "#09131F",
+      "#0EA5E9",
+      `<rect x="66" y="66" width="124" height="124" rx="22" fill="#090D16" fill-opacity="0.45" stroke="#38BDF8" stroke-width="10"/>
+       <rect x="98" y="98" width="60" height="60" rx="10" fill="#38BDF8"/>
+       <path d="M96 42v24M128 42v24M160 42v24M96 190v24M128 190v24M160 190v24M42 96h24M42 128h24M42 160h24M190 96h24M190 128h24M190 160h24" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>`
+    ),
+    categoryIcon: makeCategoryIcon(`<rect x="7" y="7" width="14" height="14" rx="2.5"/><path d="M11 3v4M17 3v4M11 21v4M17 21v4M3 11h4M3 17h4M21 11h4M21 17h4"/>`),
+    actions: {
+      cpu: makeActionIcon("#38BDF8", `<rect x="50" y="36" width="44" height="44" rx="8"/><rect x="62" y="48" width="20" height="20" rx="3" fill="#38BDF8"/><path d="M60 28v8M72 28v8M84 28v8M60 80v8M72 80v8M84 80v8M42 48h8M42 58h8M42 68h8M94 48h8M94 58h8M94 68h8"/>`, "CPU"),
+      gpu: makeActionIcon("#A855F7", `<rect x="38" y="40" width="68" height="38" rx="8"/><circle cx="58" cy="59" r="9"/><circle cx="86" cy="59" r="9"/>`, "GPU"),
+      memory: makeActionIcon("#10B981", `<rect x="36" y="44" width="72" height="30" rx="6"/><path d="M48 74v10M60 74v10M72 74v10M84 74v10M96 74v10M48 54h10M67 54h10M86 54h10"/>`, "Memory"),
+      disk: makeActionIcon("#0EA5E9", `<rect x="40" y="38" width="64" height="44" rx="8"/><path d="M40 66h64"/><circle cx="88" cy="74" r="3" fill="#0EA5E9" stroke="none"/>`, "Disk"),
+      temperature: makeActionIcon("#F59E0B", `<path d="M72 30v42"/><circle cx="72" cy="78" r="11" fill="#F59E0B" stroke="none"/><path d="M65 38a7 7 0 0 1 14 0v30a13 13 0 1 1-14 0z"/>`, "Temp"),
+      overview: makeActionIcon("#38BDF8", `<path d="M42 44h60M42 58h44M42 72h52M42 86h34"/>`, "Overview")
+    }
   }
 };
 
