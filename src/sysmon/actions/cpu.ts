@@ -63,7 +63,6 @@ export class CpuAction extends SingletonAction<CpuSettings> {
 
     const svg = renderMetricCardSvg({
       title: "CPU",
-      topRight: `${stats.cores}c`,
       valueText: `${stats.percent}%`,
       sublabel: `Load ${stats.load1.toFixed(1)}`,
       percent: stats.percent,

@@ -82,8 +82,8 @@ export class TeamsFocusAction extends SingletonAction<TeamsFocusSettings> {
       icon: "teams",
       label: settings.label?.trim() || "Teams",
       sublabel: badge ? `${badge} unread` : "Focus App",
-      accent: "#7B83EB",
-      border: badge ? "#7B83EB" : "#1E293B",
+      accent: "#9EA4FF",
+      border: badge ? "#9EA4FF" : "#273449",
       badge
     });
     await setImageIfChanged(inst, svg);

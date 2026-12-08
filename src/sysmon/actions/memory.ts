@@ -63,9 +63,8 @@ export class MemoryAction extends SingletonAction<MemorySettings> {
 
     const svg = renderMetricCardSvg({
       title: "RAM",
-      topRight: `${stats.freeGb}G free`,
       valueText: `${stats.percent}%`,
-      sublabel: `${stats.usedGb} / ${Math.round(stats.totalGb)} GB`,
+      sublabel: `${stats.usedGb}/${Math.round(stats.totalGb)} GB`,
       percent: stats.percent,
       color: levelColor(stats.percent, 65, 85, "#10B981"),
       history: this.showSparkline ? this.history : undefined

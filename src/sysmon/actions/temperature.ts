@@ -120,9 +120,9 @@ export class TemperatureAction extends SingletonAction<TemperatureSettings> {
 
     const svg = renderMetricCardSvg({
       title: SENSOR_TITLES[sensor] ?? "TEMP",
-      topRight: peakVal && sensor !== "max" ? `Max ${peakVal}` : `${stats.sensorCount}s`,
+      topRight: peakVal && sensor !== "max" ? `↑${peakVal}` : undefined,
       valueText: `${displayVal}°${unit}`,
-      sublabel: rawC >= 83 ? "Hot — throttling?" : rawC >= 68 ? "Warm" : "Normal",
+      sublabel: rawC >= 83 ? "HOT!" : rawC >= 68 ? "Warm" : "Normal",
       percent: barPct,
       color: tempColor(rawC)
     });

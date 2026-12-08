@@ -86,11 +86,10 @@ export class DiskAction extends SingletonAction<DiskSettings> {
 
     const svg = renderMetricCardSvg({
       title: title.toUpperCase().slice(0, 8),
-      topRight: `${Math.round(stats.totalGb)}G`,
       valueText: `${stats.percent}%`,
       sublabel: `${Math.round(stats.freeGb)} GB free`,
       percent: stats.percent,
-      color: levelColor(stats.percent, 75, 90, "#0EA5E9")
+      color: levelColor(stats.percent, 75, 90, "#38BDF8")
     });
     await setImageIfChanged(inst, svg);
   }

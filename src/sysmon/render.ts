@@ -24,10 +24,10 @@ export function tempColor(celsius: number): string {
 
 function buildSparklinePaths(samples: number[], color: string): string {
   if (samples.length < 2) return "";
-  const x0 = 16;
-  const width = 112;
-  const yTop = 82;
-  const height = 34;
+  const x0 = 14;
+  const width = 116;
+  const yTop = 86;
+  const height = 26;
   const step = width / (samples.length - 1);
 
   const pts = samples.map((v, idx) => {
@@ -41,8 +41,8 @@ function buildSparklinePaths(samples: number[], color: string): string {
   const areaPath = `${linePath} L ${x0 + width},${yTop + height} L ${x0},${yTop + height} Z`;
 
   return `
-    <path d="${areaPath}" fill="${color}" opacity="0.18"/>
-    <path d="${linePath}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${areaPath}" fill="${color}" opacity="0.22"/>
+    <path d="${linePath}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   `;
 }
 
@@ -57,36 +57,35 @@ export interface MetricCardOptions {
 }
 
 export function renderMetricCardSvg(opts: MetricCardOptions): string {
-  const barWidth = Math.max(4, Math.round((Math.max(0, Math.min(100, opts.percent)) / 100) * 112));
+  const barWidth = Math.max(6, Math.round((Math.max(0, Math.min(100, opts.percent)) / 100) * 116));
   const spark = opts.history && opts.history.length >= 2 ? buildSparklinePaths(opts.history, opts.color) : "";
 
-  const border = opts.color === "#EF4444" ? "#EF4444" : opts.color === "#F59E0B" ? "#92400E" : "#1E293B";
-  const bg = opts.color === "#EF4444" ? "#260B10" : "#0F172A";
+  const border = opts.color === "#EF4444" ? "#EF4444" : opts.color === "#F59E0B" ? "#B45309" : "#273449";
+  const bg = opts.color === "#EF4444" ? "#260B10" : "#0B1220";
+  const valueFontSize = opts.valueText.length >= 5 ? 36 : 44;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
-  <defs>
-    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${bg}"/>
-      <stop offset="100%" stop-color="#090D16"/>
-    </linearGradient>
-  </defs>
-  <rect x="3" y="3" width="138" height="138" rx="22" fill="url(#cardBg)" stroke="${border}" stroke-width="4"/>
+  <rect x="3" y="3" width="138" height="138" rx="22" fill="${bg}" stroke="${border}" stroke-width="4"/>
 
-  <text x="16" y="28" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#94A3B8" letter-spacing="0.6">${escapeXml(opts.title)}</text>
-  ${opts.topRight ? `<text x="128" y="28" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="12" font-weight="700" fill="#64748B">${escapeXml(opts.topRight)}</text>` : ""}
+  ${
+    opts.topRight
+      ? `<text x="15" y="29" font-family="SF Pro Display, -apple-system, sans-serif" font-size="16" font-weight="800" fill="#CBD5E1">${escapeXml(opts.title)}</text>
+         <text x="129" y="29" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="14" font-weight="700" fill="#94A3B8">${escapeXml(opts.topRight)}</text>`
+      : `<text x="72" y="29" text-anchor="middle" font-family="SF Pro Display, -apple-system, sans-serif" font-size="17" font-weight="800" fill="#CBD5E1" letter-spacing="0.8">${escapeXml(opts.title)}</text>`
+  }
 
-  <text x="16" y="66" font-family="SF Mono, Menlo, monospace" font-size="34" font-weight="800" fill="${opts.color}">${escapeXml(opts.valueText)}</text>
+  <text x="72" y="75" text-anchor="middle" font-family="SF Pro Display, -apple-system, sans-serif" font-size="${valueFontSize}" font-weight="900" fill="${opts.color}">${escapeXml(opts.valueText)}</text>
 
   ${
     spark
       ? spark
       : `
-        <rect x="16" y="88" width="112" height="16" rx="8" fill="#1E293B"/>
-        <rect x="16" y="88" width="${barWidth}" height="16" rx="8" fill="${opts.color}"/>
+        <rect x="14" y="90" width="116" height="16" rx="8" fill="#1E293B"/>
+        <rect x="14" y="90" width="${barWidth}" height="16" rx="8" fill="${opts.color}"/>
       `
   }
 
-  <text x="72" y="132" text-anchor="middle" font-family="SF Pro Text, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#CBD5E1">${escapeXml(opts.sublabel)}</text>
+  <text x="72" y="132" text-anchor="middle" font-family="SF Pro Text, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#E2E8F0">${escapeXml(opts.sublabel)}</text>
 </svg>`;
 }
 
@@ -108,7 +107,7 @@ export function renderOverviewSvg(stats: {
       label: "GPU",
       value: stats.gpuPercent !== null ? `${stats.gpuPercent}%` : "N/A",
       pct: stats.gpuPercent ?? 0,
-      color: levelColor(stats.gpuPercent ?? 0, 55, 80, "#A855F7")
+      color: levelColor(stats.gpuPercent ?? 0, 55, 80, "#C084FC")
     },
     {
       label: "RAM",
@@ -131,19 +130,19 @@ export function renderOverviewSvg(stats: {
 
   const rowSvgs = rows
     .map((r, i) => {
-      const y = 26 + i * 29;
-      const w = Math.max(3, Math.round((r.pct / 100) * 112));
+      const y = 27 + i * 29;
+      const w = Math.max(4, Math.round((r.pct / 100) * 114));
       return `
-        <text x="16" y="${y}" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" font-weight="800" fill="#94A3B8">${r.label}</text>
-        <text x="128" y="${y}" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="13" font-weight="800" fill="${r.color}">${r.value}</text>
-        <rect x="16" y="${y + 5}" width="112" height="7" rx="3.5" fill="#1E293B"/>
-        <rect x="16" y="${y + 5}" width="${w}" height="7" rx="3.5" fill="${r.color}"/>
+        <text x="15" y="${y}" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#CBD5E1">${r.label}</text>
+        <text x="129" y="${y}" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="15" font-weight="800" fill="${r.color}">${r.value}</text>
+        <rect x="15" y="${y + 5}" width="114" height="7" rx="3.5" fill="#1E293B"/>
+        <rect x="15" y="${y + 5}" width="${w}" height="7" rx="3.5" fill="${r.color}"/>
       `;
     })
     .join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
-  <rect x="3" y="3" width="138" height="138" rx="22" fill="#0F172A" stroke="#1E293B" stroke-width="4"/>
+  <rect x="3" y="3" width="138" height="138" rx="22" fill="#0B1220" stroke="#273449" stroke-width="4"/>
   ${rowSvgs}
 </svg>`;
 }

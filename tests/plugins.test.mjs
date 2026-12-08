@@ -99,7 +99,7 @@ test("parseNextMeetingFromIcs parses upcoming Teams meeting, countdown, duration
   const svg = renderNextMeetingSvg({ brandName: "Teams", brandAccent: "#7B83EB", meeting });
   assert.match(svg, /IN 15m/);
   assert.match(svg, /15:45/);
-  assert.match(svg, /45m · Join/);
+  assert.match(svg, /Join · 45m/);
 });
 
 test("background pollers guard against auto-launching Calendar, Outlook, or Chrome", () => {

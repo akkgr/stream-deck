@@ -244,11 +244,11 @@ export function renderKeySvg(opts: KeyRenderOptions): string {
 
   const badgeText = opts.badge ? escapeXml(truncate(opts.badge, 4)) : "";
   const badgeColor = opts.badgeColor ?? "#EF4444";
-  const badgeWidth = Math.max(30, badgeText.length * 13 + 14);
+  const badgeWidth = Math.max(34, badgeText.length * 14 + 16);
   const badgeSvg = badgeText
     ? `
-      <rect x="${134 - badgeWidth}" y="10" width="${badgeWidth}" height="28" rx="14" fill="${badgeColor}" stroke="${bg}" stroke-width="3"/>
-      <text x="${134 - badgeWidth / 2}" y="29" text-anchor="middle" font-family="SF Pro Display, -apple-system, Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF">${badgeText}</text>
+      <rect x="${135 - badgeWidth}" y="9" width="${badgeWidth}" height="32" rx="16" fill="${badgeColor}" stroke="${bg}" stroke-width="3"/>
+      <text x="${135 - badgeWidth / 2}" y="31" text-anchor="middle" font-family="SF Pro Display, -apple-system, Helvetica, Arial, sans-serif" font-size="19" font-weight="900" fill="#FFFFFF">${badgeText}</text>
     `
     : "";
 
@@ -257,10 +257,10 @@ export function renderKeySvg(opts: KeyRenderOptions): string {
     : "";
 
   const sublabelSvg = sublabel
-    ? `<text x="72" y="134" text-anchor="middle" font-family="SF Pro Text, -apple-system, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#94A3B8">${sublabel}</text>`
+    ? `<text x="72" y="134" text-anchor="middle" font-family="SF Pro Text, -apple-system, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#CBD5E1">${sublabel}</text>`
     : "";
 
-  const labelY = sublabel ? 116 : 124;
+  const labelY = sublabel ? 115 : 124;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
   <defs>
@@ -270,12 +270,12 @@ export function renderKeySvg(opts: KeyRenderOptions): string {
     </linearGradient>
   </defs>
   <rect x="3" y="3" width="138" height="138" rx="22" fill="url(#bgGrad)" stroke="${border}" stroke-width="4"/>
-  <g transform="translate(0, -4)">
+  <g transform="translate(0, -6)">
     ${getGlyph(opts.icon, iconColor)}
   </g>
   ${dotSvg}
   ${badgeSvg}
-  <text x="72" y="${labelY}" text-anchor="middle" font-family="SF Pro Display, -apple-system, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">${label}</text>
+  <text x="72" y="${labelY}" text-anchor="middle" font-family="SF Pro Display, -apple-system, Helvetica, Arial, sans-serif" font-size="19" font-weight="800" fill="#FFFFFF">${label}</text>
   ${sublabelSvg}
 </svg>`;
 }
@@ -374,40 +374,30 @@ export function renderNextMeetingSvg(opts: NextMeetingCardOptions): string {
   const cardBg = m.isLive ? "#062118" : urgent ? "#260B10" : soon ? "#241907" : "#0F172A";
   const border = m.isLive ? "#10B981" : urgent ? "#EF4444" : soon ? "#F59E0B" : opts.brandAccent;
 
-  const [line1, line2] = wrapTwoLines(m.subject, 14);
+  const [line1, line2] = wrapTwoLines(m.subject, 12);
   const startTime = formatClockTime(m.start);
   const durLabel =
     m.durationMinutes >= 60
       ? `${Math.floor(m.durationMinutes / 60)}h${m.durationMinutes % 60 ? `${m.durationMinutes % 60}m` : ""}`
       : `${m.durationMinutes}m`;
 
-  const footerLeft = m.platform !== "Meeting" && m.platform !== "In-Person"
-    ? m.platform
-    : m.location
-      ? truncate(m.location, 10)
-      : opts.brandName;
-  const footerRight = m.joinUrl ? `${durLabel} · Join` : durLabel;
+  const footerText = m.joinUrl
+    ? `▶ Join · ${durLabel}`
+    : `${m.platform !== "Meeting" && m.platform !== "In-Person" ? m.platform : m.location ? truncate(m.location, 8) : opts.brandName} · ${durLabel}`;
 
-  const pillW = Math.min(72, Math.max(46, badgeText.length * 8.5 + 14));
+  const pillW = Math.min(64, Math.max(46, badgeText.length * 9 + 14));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
-  <defs>
-    <linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${cardBg}"/>
-      <stop offset="100%" stop-color="#090D16"/>
-    </linearGradient>
-  </defs>
-  <rect x="3" y="3" width="138" height="138" rx="22" fill="url(#mbg)" stroke="${border}" stroke-width="4"/>
+  <rect x="3" y="3" width="138" height="138" rx="22" fill="${cardBg}" stroke="${border}" stroke-width="4"/>
 
-  <rect x="14" y="14" width="${pillW}" height="24" rx="12" fill="${pillBg}"/>
-  <text x="${14 + pillW / 2}" y="30" text-anchor="middle" font-family="SF Pro Display, -apple-system, sans-serif" font-size="12" font-weight="800" fill="#090D16">${escapeXml(badgeText)}</text>
-  <text x="130" y="30" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="14" font-weight="700" fill="#CBD5E1">${startTime}</text>
+  <rect x="13" y="13" width="${pillW}" height="26" rx="13" fill="${pillBg}"/>
+  <text x="${13 + pillW / 2}" y="31" text-anchor="middle" font-family="SF Pro Display, -apple-system, sans-serif" font-size="14" font-weight="900" fill="#090D16">${escapeXml(badgeText)}</text>
+  <text x="131" y="32" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="18" font-weight="800" fill="#FFFFFF">${startTime}</text>
 
-  <text x="16" y="${line2 ? 68 : 79}" font-family="SF Pro Display, -apple-system, sans-serif" font-size="18" font-weight="800" fill="#F8FAFC">${escapeXml(line1)}</text>
-  ${line2 ? `<text x="16" y="91" font-family="SF Pro Display, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#CBD5E1">${escapeXml(line2)}</text>` : ""}
+  <text x="14" y="${line2 ? 69 : 82}" font-family="SF Pro Display, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF">${escapeXml(line1)}</text>
+  ${line2 ? `<text x="14" y="94" font-family="SF Pro Display, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#CBD5E1">${escapeXml(line2)}</text>` : ""}
 
-  <line x1="16" y1="106" x2="128" y2="106" stroke="#1E293B" stroke-width="2"/>
-  <text x="16" y="126" font-family="SF Pro Text, -apple-system, sans-serif" font-size="12" font-weight="700" fill="${m.joinUrl ? "#34D399" : "#94A3B8"}">${escapeXml(truncate(footerLeft, 11))}</text>
-  <text x="128" y="126" text-anchor="end" font-family="SF Pro Text, -apple-system, sans-serif" font-size="12" font-weight="700" fill="${m.joinUrl ? "#F8FAFC" : "#94A3B8"}">${escapeXml(footerRight)}</text>
+  <line x1="14" y1="107" x2="130" y2="107" stroke="#273449" stroke-width="2"/>
+  <text x="72" y="129" text-anchor="middle" font-family="SF Pro Display, -apple-system, sans-serif" font-size="15" font-weight="800" fill="${m.joinUrl ? "#34D399" : "#CBD5E1"}">${escapeXml(footerText)}</text>
 </svg>`;
 }

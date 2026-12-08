@@ -65,16 +65,15 @@ export class GpuAction extends SingletonAction<GpuSettings> {
 
     const svg = renderMetricCardSvg({
       title: "GPU",
-      topRight: stats.available && stats.rendererPercent > 0 ? `R ${stats.rendererPercent}%` : undefined,
       valueText: stats.available ? `${stats.percent}%` : "N/A",
       sublabel:
         stats.memoryGb !== null
-          ? `VRAM ${stats.memoryGb} GB`
+          ? `${stats.memoryGb} GB VRAM`
           : stats.available
             ? "Apple GPU"
             : "Unavailable",
       percent: stats.percent,
-      color: stats.available ? levelColor(stats.percent, 55, 80, "#A855F7") : "#64748B",
+      color: stats.available ? levelColor(stats.percent, 55, 80, "#C084FC") : "#64748B",
       history: this.showSparkline && stats.available ? this.history : undefined
     });
     for (const inst of this.actions) {

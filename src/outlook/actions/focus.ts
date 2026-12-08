@@ -119,8 +119,8 @@ export class OutlookFocusAction extends SingletonAction<OutlookFocusSettings> {
       icon: "outlook",
       label: settings.label?.trim() || "Outlook",
       sublabel: badge ? `${badge} unread` : "Inbox",
-      accent: "#0078D4",
-      border: badge ? "#0078D4" : "#1E293B",
+      accent: "#38BDF8",
+      border: badge ? "#38BDF8" : "#273449",
       badge
     });
     await setImageIfChanged(inst, svg);
