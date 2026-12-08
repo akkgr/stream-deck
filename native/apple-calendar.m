@@ -67,10 +67,14 @@ int main(int argc, const char * argv[]) {
         }
 
         NSArray<EKCalendar *> *allCalendars = [store calendarsForEntityType:EKEntityTypeEvent];
+        NSMutableArray<NSString *> *calendarNames = [NSMutableArray array];
         NSMutableArray<EKCalendar *> *selected = [NSMutableArray array];
         for (EKCalendar *cal in allCalendars) {
+            NSString *srcTitle = cal.source.title ?: @"";
+            NSString *calTitle = cal.title ?: @"";
+            [calendarNames addObject:[NSString stringWithFormat:@"%@ (%@)", calTitle, srcTitle]];
             if (calendarFilter.length > 0) {
-                if ([[cal.title lowercaseString] isEqualToString:[calendarFilter lowercaseString]]) {
+                if ([[calTitle lowercaseString] isEqualToString:[calendarFilter lowercaseString]]) {
                     [selected addObject:cal];
                 }
             } else {
@@ -79,7 +83,7 @@ int main(int argc, const char * argv[]) {
         }
 
         if (selected.count == 0) {
-            NSDictionary *empty = @{ @"authorized": @YES, @"calendarCount": @(allCalendars.count), @"events": @[] };
+            NSDictionary *empty = @{ @"authorized": @YES, @"calendarCount": @(allCalendars.count), @"calendars": calendarNames, @"events": @[] };
             writeOutput([NSJSONSerialization dataWithJSONObject:empty options:0 error:nil], outPath);
             return 0;
         }
@@ -109,6 +113,7 @@ int main(int argc, const char * argv[]) {
         NSDictionary *payload = @{
             @"authorized": @YES,
             @"calendarCount": @(allCalendars.count),
+            @"calendars": calendarNames,
             @"events": jsonEvents
         };
         writeOutput([NSJSONSerialization dataWithJSONObject:payload options:0 error:nil], outPath);
