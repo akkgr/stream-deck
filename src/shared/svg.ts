@@ -325,7 +325,7 @@ export interface NextMeetingCardOptions {
 }
 
 function formatUpcomingBadge(start: Date, minutesUntil: number, isLive: boolean): string {
-  if (isLive) return "LIVE NOW";
+  if (isLive) return "NOW";
   if (minutesUntil < 60) return `IN ${Math.max(1, minutesUntil)}m`;
 
   const now = new Date();
@@ -347,7 +347,7 @@ function formatUpcomingBadge(start: Date, minutesUntil: number, isLive: boolean)
     start.getMonth() === tomorrow.getMonth() &&
     start.getDate() === tomorrow.getDate();
 
-  if (isTomorrow) return "TOMORROW";
+  if (isTomorrow) return "TOM";
 
   const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
   return `${days[start.getDay()]} ${start.getDate()}`;
@@ -388,7 +388,7 @@ export function renderNextMeetingSvg(opts: NextMeetingCardOptions): string {
       : opts.brandName;
   const footerRight = m.joinUrl ? `${durLabel} · Join` : durLabel;
 
-  const pillW = Math.min(82, Math.max(54, badgeText.length * 8.5 + 14));
+  const pillW = Math.min(72, Math.max(46, badgeText.length * 8.5 + 14));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
   <defs>

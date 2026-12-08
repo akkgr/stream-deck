@@ -62,7 +62,7 @@ export class MemoryAction extends SingletonAction<MemorySettings> {
     if (this.history.length > 14) this.history.shift();
 
     const svg = renderMetricCardSvg({
-      title: "MEMORY",
+      title: "RAM",
       topRight: `${stats.freeGb}G free`,
       valueText: `${stats.percent}%`,
       sublabel: `${stats.usedGb} / ${Math.round(stats.totalGb)} GB`,
