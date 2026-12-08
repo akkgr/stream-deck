@@ -400,6 +400,10 @@ async function runEventKitHelper(hours: number, calendarName?: string): Promise<
         ["-g", "-W", "-n", "-a", appPath, "--args", ...args, "--out", tmpOut],
         { timeout: 35_000 }
       );
+      // If the helper exits faster than `open -W` attaches, wait briefly for atomic file write
+      for (let i = 0; i < 12 && !fs.existsSync(tmpOut); i += 1) {
+        await new Promise((r) => setTimeout(r, 25));
+      }
       if (!fs.existsSync(tmpOut)) return null;
       const raw = fs.readFileSync(tmpOut, "utf8");
       const parsed = JSON.parse(raw) as EventKitPayload;

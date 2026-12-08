@@ -18,10 +18,10 @@ export type TemperatureSettings = {
 };
 
 const SENSOR_TITLES: Record<TempSensorMode, string> = {
-  cpu: "CPU TEMP",
-  max: "PEAK DIE",
-  gpu: "GPU TEMP",
-  battery: "BATTERY"
+  cpu: "TEMP",
+  max: "PEAK",
+  gpu: "GPU °",
+  battery: "BATT"
 };
 
 @action({ UUID: "com.tasos.sysmon.temperature" })

@@ -17,8 +17,22 @@ const ALL_PLUGINS = {
 
 const args = process.argv.slice(2);
 const noRestart = args.includes("--no-restart");
+const noBuild = args.includes("--no-build");
 const requested = args.filter((a) => !a.startsWith("--")).map((s) => s.toLowerCase());
 const keys = requested.length > 0 ? requested : Object.keys(ALL_PLUGINS);
+
+if (!noBuild) {
+  console.log("Building native helpers and plugin bundles...");
+  execFileSync("node", [path.join(root, "scripts", "build-native.mjs")], { cwd: root, stdio: "inherit" });
+  execFileSync(path.join(root, "node_modules", ".bin", "tsc"), ["-p", "tsconfig.build.json"], {
+    cwd: root,
+    stdio: "inherit"
+  });
+  execFileSync(path.join(root, "node_modules", ".bin", "rollup"), ["-c", "rollup.config.mjs"], {
+    cwd: root,
+    stdio: "inherit"
+  });
+}
 
 const pluginsRoot = path.join(os.homedir(), "Library", "Application Support", "com.elgato.StreamDeck", "Plugins");
 fs.mkdirSync(pluginsRoot, { recursive: true });
