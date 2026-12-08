@@ -324,6 +324,35 @@ export interface NextMeetingCardOptions {
   } | null;
 }
 
+function formatUpcomingBadge(start: Date, minutesUntil: number, isLive: boolean): string {
+  if (isLive) return "LIVE NOW";
+  if (minutesUntil < 60) return `IN ${Math.max(1, minutesUntil)}m`;
+
+  const now = new Date();
+  const isSameDay =
+    start.getFullYear() === now.getFullYear() &&
+    start.getMonth() === now.getMonth() &&
+    start.getDate() === now.getDate();
+
+  if (isSameDay) {
+    const h = Math.floor(minutesUntil / 60);
+    const m = minutesUntil % 60;
+    return `IN ${h}h${m ? `${m}m` : ""}`;
+  }
+
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  const isTomorrow =
+    start.getFullYear() === tomorrow.getFullYear() &&
+    start.getMonth() === tomorrow.getMonth() &&
+    start.getDate() === tomorrow.getDate();
+
+  if (isTomorrow) return "TOMORROW";
+
+  const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  return `${days[start.getDay()]} ${start.getDate()}`;
+}
+
 export function renderNextMeetingSvg(opts: NextMeetingCardOptions): string {
   if (!opts.meeting) {
     return renderKeySvg({
@@ -339,11 +368,7 @@ export function renderNextMeetingSvg(opts: NextMeetingCardOptions): string {
   const urgent = !m.isLive && m.minutesUntil <= 5;
   const soon = !m.isLive && m.minutesUntil <= 15;
 
-  const badgeText = m.isLive
-    ? "LIVE NOW"
-    : m.minutesUntil < 60
-      ? `IN ${Math.max(1, m.minutesUntil)}m`
-      : `IN ${Math.floor(m.minutesUntil / 60)}h${m.minutesUntil % 60 ? `${m.minutesUntil % 60}m` : ""}`;
+  const badgeText = formatUpcomingBadge(m.start, m.minutesUntil, m.isLive);
 
   const pillBg = m.isLive ? "#10B981" : urgent ? "#EF4444" : soon ? "#F59E0B" : opts.brandAccent;
   const cardBg = m.isLive ? "#062118" : urgent ? "#260B10" : soon ? "#241907" : "#0F172A";

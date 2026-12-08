@@ -15,6 +15,7 @@ export type TeamsNextMeetingSettings = {
   source?: CalendarSource;
   icsUrl?: string;
   calendarName?: string;
+  lookaheadDays?: number;
   teamsOnly?: boolean;
   pollIntervalSec?: number;
   joinUrlOnPress?: boolean;
@@ -99,11 +100,13 @@ export class TeamsNextMeetingAction extends SingletonAction<TeamsNextMeetingSett
     const inst = this.actions.find((a) => a.id === id);
     if (!inst || !inst.isKey()) return;
 
+    const lookaheadDays = Math.max(1, Math.min(30, Number(settings.lookaheadDays) || 7));
     const meeting = await fetchNextMeeting({
       source: settings.source ?? "auto",
       icsUrl: settings.icsUrl,
       calendarName: settings.calendarName,
-      teamsOnly: Boolean(settings.teamsOnly)
+      teamsOnly: Boolean(settings.teamsOnly),
+      lookaheadHours: lookaheadDays * 24
     });
     this.lastMeeting.set(id, meeting);
 

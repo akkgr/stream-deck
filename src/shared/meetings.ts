@@ -1,4 +1,11 @@
+import { execFile } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { escapeAppleScript, runAppleScript } from "./macos.js";
+
+const execFileAsync = promisify(execFile);
 
 export type CalendarSource = "auto" | "ics" | "outlook" | "apple-calendar";
 
@@ -146,7 +153,7 @@ export function parseNextMeetingFromIcs(
   now = new Date(),
   options: { teamsOnly?: boolean; lookaheadHours?: number } = {}
 ): MeetingInfo | null {
-  const lookaheadHours = options.lookaheadHours ?? 18;
+  const lookaheadHours = options.lookaheadHours ?? 168;
   const windowStart = new Date(now.getTime() - 10 * 60_000);
   const windowEnd = new Date(now.getTime() + lookaheadHours * 3600_000);
 
@@ -273,7 +280,7 @@ async function fetchFromOutlookAppleScript(
   now: Date,
   options: { teamsOnly?: boolean; lookaheadHours?: number }
 ): Promise<MeetingInfo | null> {
-  const hours = options.lookaheadHours ?? 18;
+  const hours = options.lookaheadHours ?? 168;
   const script = `
     if application "Microsoft Outlook" is not running then return ""
     tell application "Microsoft Outlook"
@@ -334,11 +341,82 @@ async function fetchFromOutlookAppleScript(
   }
 }
 
+function resolveAppleCalendarBinary(): string | null {
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.join(currentDir, "apple-calendar"),
+    path.resolve(currentDir, "../../plugins/com.tasos.outlook.sdPlugin/bin/apple-calendar")
+  ];
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  return null;
+}
+
+async function fetchFromEventKitHelper(
+  now: Date,
+  options: { calendarName?: string; teamsOnly?: boolean; lookaheadHours?: number }
+): Promise<MeetingInfo | null> {
+  const bin = resolveAppleCalendarBinary();
+  if (!bin) return null;
+
+  const hours = options.lookaheadHours ?? 168;
+  const args = ["--hours", String(hours)];
+  if (options.calendarName?.trim()) {
+    args.push("--calendar", options.calendarName.trim());
+  }
+
+  try {
+    const { stdout } = await execFileAsync(bin, args, { timeout: 6000 });
+    const parsed = JSON.parse(stdout) as {
+      authorized?: boolean;
+      events?: Array<{
+        subject?: string;
+        startMs?: number;
+        endMs?: number;
+        location?: string;
+        notes?: string;
+        url?: string;
+      }>;
+    };
+    if (!parsed.authorized || !Array.isArray(parsed.events) || parsed.events.length === 0) {
+      return null;
+    }
+
+    const list: MeetingInfo[] = [];
+    for (const ev of parsed.events) {
+      if (typeof ev.startMs !== "number" || typeof ev.endMs !== "number") continue;
+      const m = buildMeetingFromRaw(
+        ev.startMs,
+        ev.endMs,
+        ev.subject || "Meeting",
+        ev.location || "",
+        `${ev.notes || ""} ${ev.url || ""}`,
+        "apple-calendar",
+        now
+      );
+      if (options.teamsOnly && m.platform !== "Teams") continue;
+      list.push(m);
+    }
+
+    if (list.length === 0) return null;
+    list.sort((a, b) => a.start.getTime() - b.start.getTime());
+    return list[0];
+  } catch {
+    return null;
+  }
+}
+
 async function fetchFromAppleCalendar(
   now: Date,
   options: { calendarName?: string; teamsOnly?: boolean; lookaheadHours?: number }
 ): Promise<MeetingInfo | null> {
-  const hours = options.lookaheadHours ?? 18;
+  // 1. Prefer native EventKit helper (reads macOS synced calendars silently without opening Calendar.app)
+  const fromEventKit = await fetchFromEventKitHelper(now, options);
+  if (fromEventKit) return fromEventKit;
+
+  // 2. Fallback to AppleScript only if Calendar.app is already running
+  const hours = options.lookaheadHours ?? 168;
   const calFilter = options.calendarName?.trim();
   const calSelection = calFilter
     ? `(every calendar whose name is "${escapeAppleScript(calFilter)}")`
