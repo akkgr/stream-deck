@@ -7,8 +7,8 @@ import streamDeck, {
   type WillDisappearEvent
 } from "@elgato/streamdeck";
 import { escapeAppleScript, openUrl, runAppleScript, sendAppShortcut } from "../../shared/macos";
-import { type CalendarSource, fetchNextMeeting, type MeetingInfo } from "../../shared/meetings";
-import { clearCachedImage, renderNextMeetingSvg, setImageIfChanged } from "../../shared/svg";
+import { type CalendarSource, fetchNextMeetingWithStatus, type MeetingInfo } from "../../shared/meetings";
+import { clearCachedImage, renderKeySvg, renderNextMeetingSvg, setImageIfChanged } from "../../shared/svg";
 
 export type OutlookNextMeetingSettings = {
   source?: CalendarSource;
@@ -31,6 +31,7 @@ export class OutlookNextMeetingAction extends SingletonAction<OutlookNextMeeting
   private readonly timers = new Map<string, NodeJS.Timeout>();
   private readonly settingsById = new Map<string, OutlookNextMeetingSettings>();
   private readonly lastMeeting = new Map<string, MeetingInfo | null>();
+  private readonly accessDenied = new Map<string, boolean>();
 
   override async onWillAppear(ev: WillAppearEvent<OutlookNextMeetingSettings>): Promise<void> {
     this.settingsById.set(ev.action.id, ev.payload.settings);
@@ -42,6 +43,7 @@ export class OutlookNextMeetingAction extends SingletonAction<OutlookNextMeeting
     this.stopPolling(ev.action.id);
     this.settingsById.delete(ev.action.id);
     this.lastMeeting.delete(ev.action.id);
+    this.accessDenied.delete(ev.action.id);
     clearCachedImage(ev.action.id);
   }
 
@@ -55,6 +57,11 @@ export class OutlookNextMeetingAction extends SingletonAction<OutlookNextMeeting
     const s = ev.payload.settings;
     const meeting = this.lastMeeting.get(ev.action.id);
     try {
+      if (!meeting && this.accessDenied.get(ev.action.id)) {
+        await openUrl("x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars");
+        return;
+      }
+
       if (meeting && s.showNotificationOnPress !== false) {
         const subtitle = `${formatTimeRange(meeting)}${meeting.location ? ` · ${meeting.location}` : ""}`;
         await runAppleScript(
@@ -98,19 +105,32 @@ export class OutlookNextMeetingAction extends SingletonAction<OutlookNextMeeting
     if (!inst || !inst.isKey()) return;
 
     const lookaheadDays = Math.max(1, Math.min(30, Number(settings.lookaheadDays) || 7));
-    const meeting = await fetchNextMeeting({
+    const result = await fetchNextMeetingWithStatus({
       source: settings.source ?? "auto",
       icsUrl: settings.icsUrl,
       calendarName: settings.calendarName,
       teamsOnly: false,
       lookaheadHours: lookaheadDays * 24
     });
-    this.lastMeeting.set(id, meeting);
+    this.lastMeeting.set(id, result.meeting);
+    this.accessDenied.set(id, Boolean(result.calendarAccessDenied));
+
+    if (!result.meeting && result.calendarAccessDenied) {
+      const svg = renderKeySvg({
+        icon: "calendar",
+        label: "Allow Cal",
+        sublabel: "Tap for Settings",
+        accent: "#F59E0B",
+        border: "#F59E0B"
+      });
+      await setImageIfChanged(inst, svg);
+      return;
+    }
 
     const svg = renderNextMeetingSvg({
       brandName: "Outlook",
       brandAccent: "#0078D4",
-      meeting
+      meeting: result.meeting
     });
     await setImageIfChanged(inst, svg);
   }

@@ -1,5 +1,7 @@
 import { execFile } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -341,79 +343,127 @@ async function fetchFromOutlookAppleScript(
   }
 }
 
-function resolveAppleCalendarBinary(): string | null {
+export interface FetchMeetingResult {
+  meeting: MeetingInfo | null;
+  calendarAccessDenied?: boolean;
+}
+
+function resolveCalendarHelperApp(): string | null {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
-    path.join(currentDir, "apple-calendar"),
-    path.resolve(currentDir, "../../plugins/com.tasos.outlook.sdPlugin/bin/apple-calendar")
+    path.join(currentDir, "AppleCalendarHelper.app"),
+    path.resolve(currentDir, "../../plugins/com.tasos.outlook.sdPlugin/bin/AppleCalendarHelper.app")
   ];
   for (const c of candidates) {
-    if (fs.existsSync(c)) return c;
+    if (fs.existsSync(path.join(c, "Contents", "MacOS", "apple-calendar"))) return c;
   }
   return null;
+}
+
+type EventKitPayload = {
+  authorized?: boolean;
+  events?: Array<{
+    subject?: string;
+    startMs?: number;
+    endMs?: number;
+    location?: string;
+    notes?: string;
+    url?: string;
+  }>;
+};
+
+let eventKitCache: { key: string; payload: EventKitPayload; expiresAt: number } | null = null;
+let eventKitInFlight: Promise<EventKitPayload | null> | null = null;
+
+async function runEventKitHelper(hours: number, calendarName?: string): Promise<EventKitPayload | null> {
+  const appPath = resolveCalendarHelperApp();
+  if (!appPath) return null;
+
+  const cacheKey = `${hours}:${calendarName || ""}`;
+  if (eventKitCache && eventKitCache.key === cacheKey && Date.now() < eventKitCache.expiresAt) {
+    return eventKitCache.payload;
+  }
+  if (eventKitInFlight) return eventKitInFlight;
+
+  const run = async (): Promise<EventKitPayload | null> => {
+    const args = ["--hours", String(hours)];
+    if (calendarName?.trim()) {
+      args.push("--calendar", calendarName.trim());
+    }
+
+    // Launch via `/usr/bin/open -g -W -a` so LaunchServices gives AppleCalendarHelper.app
+    // its own TCC identity (triggers macOS Allow prompt once, zero Dock icon, zero focus steal).
+    const tmpOut = path.join(os.tmpdir(), `sd-cal-${crypto.randomUUID()}.json`);
+    try {
+      await execFileAsync(
+        "/usr/bin/open",
+        ["-g", "-W", "-n", "-a", appPath, "--args", ...args, "--out", tmpOut],
+        { timeout: 35_000 }
+      );
+      if (!fs.existsSync(tmpOut)) return null;
+      const raw = fs.readFileSync(tmpOut, "utf8");
+      const parsed = JSON.parse(raw) as EventKitPayload;
+      eventKitCache = { key: cacheKey, payload: parsed, expiresAt: Date.now() + 20_000 };
+      return parsed;
+    } catch {
+      return null;
+    } finally {
+      try {
+        if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut);
+      } catch {
+        // Ignore cleanup failure
+      }
+    }
+  };
+
+  eventKitInFlight = run().finally(() => {
+    eventKitInFlight = null;
+  });
+  return eventKitInFlight;
 }
 
 async function fetchFromEventKitHelper(
   now: Date,
   options: { calendarName?: string; teamsOnly?: boolean; lookaheadHours?: number }
-): Promise<MeetingInfo | null> {
-  const bin = resolveAppleCalendarBinary();
-  if (!bin) return null;
-
+): Promise<FetchMeetingResult> {
   const hours = options.lookaheadHours ?? 168;
-  const args = ["--hours", String(hours)];
-  if (options.calendarName?.trim()) {
-    args.push("--calendar", options.calendarName.trim());
+  const parsed = await runEventKitHelper(hours, options.calendarName);
+  if (!parsed) return { meeting: null };
+  if (parsed.authorized === false) {
+    return { meeting: null, calendarAccessDenied: true };
+  }
+  if (!Array.isArray(parsed.events) || parsed.events.length === 0) {
+    return { meeting: null };
   }
 
-  try {
-    const { stdout } = await execFileAsync(bin, args, { timeout: 6000 });
-    const parsed = JSON.parse(stdout) as {
-      authorized?: boolean;
-      events?: Array<{
-        subject?: string;
-        startMs?: number;
-        endMs?: number;
-        location?: string;
-        notes?: string;
-        url?: string;
-      }>;
-    };
-    if (!parsed.authorized || !Array.isArray(parsed.events) || parsed.events.length === 0) {
-      return null;
-    }
-
-    const list: MeetingInfo[] = [];
-    for (const ev of parsed.events) {
-      if (typeof ev.startMs !== "number" || typeof ev.endMs !== "number") continue;
-      const m = buildMeetingFromRaw(
-        ev.startMs,
-        ev.endMs,
-        ev.subject || "Meeting",
-        ev.location || "",
-        `${ev.notes || ""} ${ev.url || ""}`,
-        "apple-calendar",
-        now
-      );
-      if (options.teamsOnly && m.platform !== "Teams") continue;
-      list.push(m);
-    }
-
-    if (list.length === 0) return null;
-    list.sort((a, b) => a.start.getTime() - b.start.getTime());
-    return list[0];
-  } catch {
-    return null;
+  const list: MeetingInfo[] = [];
+  for (const ev of parsed.events) {
+    if (typeof ev.startMs !== "number" || typeof ev.endMs !== "number") continue;
+    const m = buildMeetingFromRaw(
+      ev.startMs,
+      ev.endMs,
+      ev.subject || "Meeting",
+      ev.location || "",
+      `${ev.notes || ""} ${ev.url || ""}`,
+      "apple-calendar",
+      now
+    );
+    if (options.teamsOnly && m.platform !== "Teams") continue;
+    list.push(m);
   }
+
+  if (list.length === 0) return { meeting: null };
+  list.sort((a, b) => a.start.getTime() - b.start.getTime());
+  return { meeting: list[0] };
 }
 
 async function fetchFromAppleCalendar(
   now: Date,
   options: { calendarName?: string; teamsOnly?: boolean; lookaheadHours?: number }
-): Promise<MeetingInfo | null> {
-  // 1. Prefer native EventKit helper (reads macOS synced calendars silently without opening Calendar.app)
-  const fromEventKit = await fetchFromEventKitHelper(now, options);
-  if (fromEventKit) return fromEventKit;
+): Promise<FetchMeetingResult> {
+  // 1. Prefer native signed EventKit helper app (reads macOS synced calendars silently without opening Calendar.app)
+  const ek = await fetchFromEventKitHelper(now, options);
+  if (ek.meeting) return ek;
 
   // 2. Fallback to AppleScript only if Calendar.app is already running
   const hours = options.lookaheadHours ?? 168;
@@ -462,7 +512,7 @@ async function fetchFromAppleCalendar(
 
   try {
     const raw = await runAppleScript(script, 6500);
-    if (!raw) return null;
+    if (!raw) return ek;
     const nowMs = now.getTime();
     const list: MeetingInfo[] = [];
 
@@ -485,11 +535,11 @@ async function fetchFromAppleCalendar(
       list.push(m);
     }
 
-    if (list.length === 0) return null;
+    if (list.length === 0) return ek;
     list.sort((a, b) => a.start.getTime() - b.start.getTime());
-    return list[0];
+    return { meeting: list[0] };
   } catch {
-    return null;
+    return ek;
   }
 }
 
@@ -521,7 +571,9 @@ async function fetchIcsTextCached(url: string, ttlMs = 45_000): Promise<string |
   return req;
 }
 
-export async function fetchNextMeeting(options: FetchMeetingOptions = {}): Promise<MeetingInfo | null> {
+export async function fetchNextMeetingWithStatus(
+  options: FetchMeetingOptions = {}
+): Promise<FetchMeetingResult> {
   const now = new Date();
   const source: CalendarSource = options.source ?? "auto";
   const icsUrl = options.icsUrl?.trim();
@@ -533,18 +585,23 @@ export async function fetchNextMeeting(options: FetchMeetingOptions = {}): Promi
     return parseNextMeetingFromIcs(text, now, options);
   };
 
-  if (source === "ics") return tryIcs();
-  if (source === "outlook") return fetchFromOutlookAppleScript(now, options);
+  if (source === "ics") return { meeting: await tryIcs() };
+  if (source === "outlook") return { meeting: await fetchFromOutlookAppleScript(now, options) };
   if (source === "apple-calendar") return fetchFromAppleCalendar(now, options);
 
-  // "auto": ICS URL (if configured) -> Outlook AppleScript -> macOS Calendar
+  // "auto": ICS URL (if configured) -> Outlook AppleScript -> macOS Calendar (EventKit)
   if (icsUrl) {
     const fromIcs = await tryIcs();
-    if (fromIcs) return fromIcs;
+    if (fromIcs) return { meeting: fromIcs };
   }
 
   const fromOutlook = await fetchFromOutlookAppleScript(now, options);
-  if (fromOutlook) return fromOutlook;
+  if (fromOutlook) return { meeting: fromOutlook };
 
   return fetchFromAppleCalendar(now, options);
+}
+
+export async function fetchNextMeeting(options: FetchMeetingOptions = {}): Promise<MeetingInfo | null> {
+  const res = await fetchNextMeetingWithStatus(options);
+  return res.meeting;
 }

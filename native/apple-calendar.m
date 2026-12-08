@@ -1,10 +1,21 @@
 #import <Foundation/Foundation.h>
 #import <EventKit/EventKit.h>
 
+static void writeOutput(NSData *json, NSString *outPath) {
+    NSData *payload = json ?: [@"{\"authorized\":false,\"events\":[]}\n" dataUsingEncoding:NSUTF8StringEncoding];
+    if (outPath.length > 0) {
+        [payload writeToFile:outPath atomically:YES];
+    } else {
+        fwrite(payload.bytes, 1, payload.length, stdout);
+        printf("\n");
+    }
+}
+
 int main(int argc, const char * argv[]) {
     @autoreleasepool {
         int lookaheadHours = 168;
         NSString *calendarFilter = nil;
+        NSString *outPath = nil;
 
         for (int i = 1; i < argc; i++) {
             NSString *arg = [NSString stringWithUTF8String:argv[i]];
@@ -14,6 +25,8 @@ int main(int argc, const char * argv[]) {
                 if (lookaheadHours > 720) lookaheadHours = 720;
             } else if ([arg isEqualToString:@"--calendar"] && i + 1 < argc) {
                 calendarFilter = [NSString stringWithUTF8String:argv[++i]];
+            } else if ([arg isEqualToString:@"--out"] && i + 1 < argc) {
+                outPath = [NSString stringWithUTF8String:argv[++i]];
             }
         }
 
@@ -25,14 +38,17 @@ int main(int argc, const char * argv[]) {
             if (status == EKAuthorizationStatusFullAccess) {
                 granted = YES;
             } else if (status == EKAuthorizationStatusNotDetermined) {
-                dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+                __block BOOL done = NO;
                 __block BOOL reqGranted = NO;
                 [store requestFullAccessToEventsWithCompletion:^(BOOL g, NSError * _Nullable err) {
                     (void)err;
                     reqGranted = g;
-                    dispatch_semaphore_signal(sem);
+                    done = YES;
                 }];
-                dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4 * NSEC_PER_SEC)));
+                NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:30.0];
+                while (!done && [deadline timeIntervalSinceNow] > 0) {
+                    [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+                }
                 granted = reqGranted;
             }
         } else {
@@ -45,7 +61,8 @@ int main(int argc, const char * argv[]) {
         }
 
         if (!granted) {
-            printf("{\"authorized\":false,\"events\":[]}\n");
+            NSDictionary *denied = @{ @"authorized": @NO, @"status": @((int)status), @"events": @[] };
+            writeOutput([NSJSONSerialization dataWithJSONObject:denied options:0 error:nil], outPath);
             return 0;
         }
 
@@ -62,7 +79,8 @@ int main(int argc, const char * argv[]) {
         }
 
         if (selected.count == 0) {
-            printf("{\"authorized\":true,\"events\":[]}\n");
+            NSDictionary *empty = @{ @"authorized": @YES, @"calendarCount": @(allCalendars.count), @"events": @[] };
+            writeOutput([NSJSONSerialization dataWithJSONObject:empty options:0 error:nil], outPath);
             return 0;
         }
 
@@ -90,15 +108,10 @@ int main(int argc, const char * argv[]) {
 
         NSDictionary *payload = @{
             @"authorized": @YES,
+            @"calendarCount": @(allCalendars.count),
             @"events": jsonEvents
         };
-        NSData *json = [NSJSONSerialization dataWithJSONObject:payload options:0 error:nil];
-        if (json) {
-            fwrite(json.bytes, 1, json.length, stdout);
-            printf("\n");
-        } else {
-            printf("{\"authorized\":true,\"events\":[]}\n");
-        }
+        writeOutput([NSJSONSerialization dataWithJSONObject:payload options:0 error:nil], outPath);
     }
     return 0;
 }
